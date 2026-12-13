@@ -10,8 +10,14 @@ public class CorsConfig implements WebMvcConfigurer {
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/api/**")
-			.allowedOrigins("*")
+			.allowedOriginPatterns(
+				"https://cadence-frontend-steel.vercel.app",
+				"https://*.vercel.app",
+				"http://localhost:*",
+				"http://127.0.0.1:*"
+			)
 			.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-			.allowedHeaders("*");
+			.allowedHeaders("*")
+			.maxAge(3600);
 	}
 }

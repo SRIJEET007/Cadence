@@ -2,7 +2,7 @@
   const API_BASE =
     window.CADENCE_API_BASE ||
     localStorage.getItem('cadence_api_base') ||
-    'http://localhost:8080/api';
+    'https://cadence-j28c.onrender.com/api';
 
   const MONTH_NAMES = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -134,7 +134,7 @@
     } else {
       els.apiStatusDot.className = 'inline-block w-2 h-2 rounded-full bg-light-error shrink-0';
       els.apiStatusText.textContent = 'Backend offline';
-      els.errorBannerText.textContent = message || 'Could not connect to the backend at http://localhost:8080/api.';
+      els.errorBannerText.textContent = message || 'Could not connect to the backend at https://cadence-j28c.onrender.com/api.';
       els.errorBanner.hidden = false;
     }
   }
