@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadence — Weekly Goals Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#2E6B47',
+            'on-success': '#FFFFFF',
+            'success-container': '#E2F1E7',
+            'on-success-container': '#163D26',
+            'warning': '#9A5B00',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FFEFD5',
+            'on-warning-container': '#4D2C00',
+            'light-primary': '#8B4C00',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#AA6317',
+            'light-on-primary-container': '#FFFBFF',
+            'light-secondary': '#695E2B',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#F2E3A3',
+            'light-on-secondary-container': '#4A411A',
+            'light-tertiary': '#00647E',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#007F9F',
+            'light-on-tertiary-container': '#FAFDFF',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FFF9ED',
+            'light-on-background': '#211B00',
+            'light-surface': '#FFF9ED',
+            'light-surface-dim': '#EADA9B',
+            'light-surface-bright': '#FFF9ED',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#FFF4CB',
+            'light-surface-container': '#FEEEAD',
+            'light-surface-container-high': '#F8E8A8',
+            'light-surface-container-highest': '#F2E3A3',
+            'light-on-surface': '#211B00',
+            'light-surface-variant': '#F5DECE',
+            'light-on-surface-variant': '#534438',
+            'light-outline': '#867466',
+            'light-outline-variant': '#D8C2B3',
+            'light-inverse-surface': '#393002',
+            'light-inverse-on-surface': '#FFF1BA',
+            'light-inverse-primary': '#FFB778'
+          },
+          borderRadius: {
+            'sm': '2px',
+            'DEFAULT': '4px',
+            'md': '6px',
+            'lg': '8px',
+            'full': '9999px'
+          },
+          fontFamily: {
+            'display': ['"Varta"', 'sans-serif'],
+            'headline': ['"Varta"', 'sans-serif'],
+            'title': ['"Sora"', 'sans-serif'],
+            'body': ['"Sora"', 'sans-serif'],
+            'label': ['"Sora"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace']
+          },
+          fontSize: {
+            'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+            'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }]
+          },
+          transitionDuration: {
+            'state-change': '100ms',
+            'surface-enter': '180ms'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&family=Varta:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Persistent Left Sidebar (240px on desktop) -->
+    <aside id="sidebar" class="hidden md:flex md:w-60 md:shrink-0 md:flex-col justify-between bg-light-surface-container-low border-r border-light-outline-variant md:min-h-screen p-4">
+      <div class="flex flex-col gap-6">
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between px-2 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface leading-none">Cadence</span>
+              <span class="font-mono text-label-sm text-light-on-surface-variant mt-0.5">Weekly Notebook</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex flex-col gap-1">
+          <button type="button" data-view-tab="workspace" class="nav-tab-btn flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-surface-container-highest text-light-on-surface font-label text-label-lg border border-light-outline-variant text-left transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">checklist</span>
+            <span>Weekly Workspace</span>
+          </button>
+          <button type="button" data-view-tab="dashboard" class="nav-tab-btn flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg border border-transparent text-left transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span>Progress &amp; Heatmap</span>
+          </button>
+        </nav>
+
+        <!-- Recent Weeks Quick Jump -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+          <span class="px-2.5 font-mono text-label-sm text-light-on-surface-variant">Recent weeks</span>
+          <div id="recent-weeks-list" class="flex flex-col gap-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Backend Connection Status -->
+      <div class="pt-4 border-t border-light-outline-variant flex items-center gap-2.5 px-2">
+        <span id="api-status-dot" class="inline-block w-2 h-2 rounded-full bg-light-outline shrink-0"></span>
+        <div class="flex flex-col min-w-0">
+          <span id="api-status-text" class="font-title text-title-sm text-light-on-surface leading-tight truncate">Connecting...</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant truncate">localhost:8080/api</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Utility Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-4 md:px-8 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+            <span class="material-symbols-outlined text-title-md">menu</span>
+          </button>
+          <div class="flex items-center gap-2 font-mono text-label-sm text-light-on-surface-variant">
+            <span>Cadence</span>
+            <span>/</span>
+            <span id="top-breadcrumb" class="text-light-on-surface">Weekly Workspace</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Week Switcher (shown in workspace view) -->
+          <div id="week-switcher" class="flex items-center gap-1">
+            <button id="prev-week-btn" type="button" aria-label="Previous week" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md">chevron_left</span>
+            </button>
+            <button id="current-week-pill" type="button" title="Jump to current week" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-mono text-label-sm text-light-on-surface tabular-nums transition-colors duration-state-change">
+              W--
+            </button>
+            <button id="next-week-btn" type="button" aria-label="Next week" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md">chevron_right</span>
+            </button>
+          </div>
+
+          <!-- Month Switcher (shown in dashboard view) -->
+          <div id="month-switcher" hidden class="flex items-center gap-1">
+            <button id="prev-month-btn" type="button" aria-label="Previous month" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md">chevron_left</span>
+            </button>
+            <span id="current-month-pill" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm text-light-on-surface tabular-nums">
+              ---
+            </span>
+            <button id="next-month-btn" type="button" aria-label="Next month" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md">chevron_right</span>
+            </button>
+          </div>
+
+          <button id="open-new-goal-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg hidden sm:inline">Add weekly goal</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Error / Offline Banner -->
+      <div id="error-banner" hidden class="bg-light-error-container text-light-on-error-container border-b border-light-outline-variant px-4 md:px-8 py-2.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2 text-body-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">error_outline</span>
+          <span id="error-banner-text">Unable to reach backend.</span>
+        </div>
+        <button id="retry-btn" type="button" class="font-label text-label-lg underline">Retry</button>
+      </div>
+
+      <!-- VIEW 1: Weekly Workspace -->
+      <main id="workspace-view" class="flex-1 w-full max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-10 flex flex-col gap-8">
+        <!-- Page Title & Weekly Progress -->
+        <section class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <span id="week-kicker" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">WEEK --</span>
+              <h1 id="week-heading" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Weekly Goals</h1>
+            </div>
+            <div class="flex items-center gap-3 px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">
+              <span class="font-mono text-label-sm text-light-on-surface-variant">Week progress</span>
+              <span id="overall-progress-text" class="font-mono text-mono-md text-light-on-surface tabular-nums">0/0 done (0%)</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+            <div id="overall-progress-bar" class="h-full bg-success rounded-full transition-all duration-surface-enter" style="width: 0%;"></div>
+          </div>
+        </section>
+
+        <!-- Inline New Goal Composer -->
+        <section id="new-goal-panel" hidden class="p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface">New weekly goal</h2>
+            <button id="cancel-new-goal-btn" type="button" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">Cancel</button>
+          </div>
+          <form id="new-goal-form" class="flex flex-col gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-lg text-light-on-surface">Goal title</span>
+              <input id="new-goal-title" type="text" required maxlength="255" placeholder="e.g. Finish Q4 retrospective draft" class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-lg text-light-on-surface">Notes <span class="text-light-on-surface-variant font-normal">(optional)</span></span>
+              <input id="new-goal-description" type="text" maxlength="1000" placeholder="Context, milestone, or target..." class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <div class="flex justify-end gap-2">
+              <button id="save-new-goal-btn" type="submit" class="inline-flex items-center justify-center px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="font-label text-label-lg">Create goal</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Filter & Search Row -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-light-outline-variant">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter goals by status">
+            <button type="button" data-status-filter="all" class="status-filter-btn px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">All</button>
+            <button type="button" data-status-filter="pending" class="status-filter-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Remaining</button>
+            <button type="button" data-status-filter="completed" class="status-filter-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Completed</button>
+          </div>
+
+          <div class="w-full sm:w-64">
+            <label class="flex flex-col">
+              <span class="sr-only">Filter goals</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                <input id="goal-search-input" type="search" placeholder="Filter goals..." class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Weekly Goals List -->
+        <section id="goals-list" class="flex flex-col gap-3"></section>
+      </main>
+
+      <!-- VIEW 2: Progress & Heatmap Dashboard -->
+      <main id="dashboard-view" hidden class="flex-1 w-full max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-10 flex flex-col gap-8">
+        <!-- Page Header -->
+        <section class="flex flex-col gap-1">
+          <span id="dashboard-kicker" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">MONTHLY ANALYTICS</span>
+          <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Progress &amp; Heatmap</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Daily goal achievements and monthly completion rhythm.
+          </p>
+        </section>
+
+        <!-- Glanceable Top Metrics -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <article class="h-full p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-3">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Monthly completion</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="metric-rate" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0%</span>
+              <span id="metric-ratio" class="font-mono text-label-sm text-on-success-container bg-success-container px-2 py-0.5 rounded-full tabular-nums">0 / 0</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Goals scheduled and completed this month.</p>
+          </article>
+
+          <article class="h-full p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-3">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Goals achieved</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="metric-achieved" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0</span>
+              <span id="metric-active-days" class="font-mono text-label-sm text-light-tertiary tabular-nums">0 active days</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Total goals checked off during this month.</p>
+          </article>
+
+          <article class="h-full p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-3">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Best day</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="metric-best-count" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</span>
+              <span id="metric-best-date" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">No data</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Highest single-day achievement count.</p>
+          </article>
+        </section>
+
+        <!-- Daily Achievement Heatmap -->
+        <section class="p-6 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Daily achievement heatmap</h2>
+              <p id="heatmap-subtitle" class="font-body text-body-sm text-light-on-surface-variant">Goals achieved per day</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="heatmap-year-select" aria-label="Heatmap year" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></select>
+              <span id="heatmap-total-badge" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">0 total</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto pb-1">
+            <div id="heatmap-grid" class="inline-flex gap-1 min-w-max"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+            <span id="heatmap-hover-info" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Hover a day to inspect</span>
+            <div class="flex items-center gap-1.5 font-mono text-label-sm text-light-on-surface-variant">
+              <span>Less</span>
+              <span class="w-3 h-3 rounded-sm bg-light-surface-container border border-light-outline-variant" title="0 goals"></span>
+              <span class="w-3 h-3 rounded-sm bg-success-container border border-light-outline-variant" title="1 goal"></span>
+              <span class="w-3 h-3 rounded-sm" style="background-color:#74B48C;" title="2 goals"></span>
+              <span class="w-3 h-3 rounded-sm bg-success" title="3+ goals"></span>
+              <span>More</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Monthly Weekly Breakdown -->
+        <section class="p-6 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Weekly breakdown</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Completion rate for each week in the selected month</p>
+            </div>
+          </div>
+
+          <div id="weekly-breakdown-list" class="flex flex-col divide-y divide-light-outline-variant"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
