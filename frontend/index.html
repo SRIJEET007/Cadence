@@ -143,6 +143,15 @@
           <span class="px-2.5 font-mono text-label-sm text-light-on-surface-variant">Recent weeks</span>
           <div id="recent-weeks-list" class="flex flex-col gap-0.5"></div>
         </div>
+
+        <!-- Optional Sections -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+          <span class="px-2.5 font-mono text-label-sm text-light-on-surface-variant">Modules</span>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm text-light-on-surface hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+            <span class="font-label text-label-lg">Contest countdowns</span>
+            <input id="sidebar-contests-toggle" type="checkbox" checked class="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary bg-light-surface-container-lowest cursor-pointer">
+          </label>
+        </div>
       </div>
 
       <!-- Backend Connection Status -->
@@ -278,6 +287,24 @@
 
         <!-- Weekly Goals List -->
         <section id="goals-list" class="flex flex-col gap-3"></section>
+
+        <!-- Optional Coding Contest Countdowns -->
+        <section id="contests-section" class="pt-6 border-t border-light-outline-variant flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Upcoming contests</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Time left until the next round on your selected platforms</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="contest-platform-toggles" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Toggle coding platforms"></div>
+              <button id="refresh-contests-btn" type="button" title="Refresh contests" aria-label="Refresh contests" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm">refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="contests-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch"></div>
+        </section>
       </main>
 
       <!-- VIEW 2: Progress & Heatmap Dashboard -->

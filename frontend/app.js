@@ -75,7 +75,18 @@
     goals: [],
     statusFilter: 'all',
     searchQuery: '',
-    editingGoalId: null
+    editingGoalId: null,
+    contestsEnabled: localStorage.getItem('cadence_contests_enabled') !== 'false',
+    contestPlatforms: (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('cadence_contest_platforms') || 'null');
+        if (saved && typeof saved === 'object') return saved;
+      } catch (_) {}
+      return { leetcode: true, codeforces: true, codechef: false };
+    })(),
+    contestsBySite: {},
+    contestsLoading: false,
+    contestsError: null
   };
 
   // --- DOM Elements ---
@@ -122,7 +133,12 @@
     heatmapTotalBadge: document.getElementById('heatmap-total-badge'),
     heatmapGrid: document.getElementById('heatmap-grid'),
     heatmapHoverInfo: document.getElementById('heatmap-hover-info'),
-    weeklyBreakdownList: document.getElementById('weekly-breakdown-list')
+    weeklyBreakdownList: document.getElementById('weekly-breakdown-list'),
+    sidebarContestsToggle: document.getElementById('sidebar-contests-toggle'),
+    contestsSection: document.getElementById('contests-section'),
+    contestPlatformToggles: document.getElementById('contest-platform-toggles'),
+    refreshContestsBtn: document.getElementById('refresh-contests-btn'),
+    contestsGrid: document.getElementById('contests-grid')
   };
 
   // --- API Client ---
@@ -699,7 +715,239 @@
     }
   });
 
+  // --- Coding Contest Countdowns ---
+  const CONTEST_PLATFORMS = [
+    { key: 'leetcode', label: 'LeetCode' },
+    { key: 'codeforces', label: 'Codeforces' },
+    { key: 'codechef', label: 'CodeChef' }
+  ];
+
+  function formatCountdown(ms) {
+    if (ms <= 0) return 'Live now';
+    const totalSec = Math.floor(ms / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const hh = String(hours).padStart(2, '0');
+    const mm = String(mins).padStart(2, '0');
+    const ss = String(secs).padStart(2, '0');
+    return days > 0 ? `${days}d ${hh}h ${mm}m ${ss}s` : `${hh}h ${mm}m ${ss}s`;
+  }
+
+  function formatContestStart(ms) {
+    const d = new Date(ms);
+    return d.toLocaleString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function syncContestsVisibility() {
+    els.sidebarContestsToggle.checked = state.contestsEnabled;
+    els.contestsSection.hidden = !state.contestsEnabled;
+    if (state.contestsEnabled && Object.keys(state.contestsBySite).length === 0 && !state.contestsLoading) {
+      loadContests();
+    }
+  }
+
+  function renderContestPlatformToggles() {
+    els.contestPlatformToggles.innerHTML = '';
+    CONTEST_PLATFORMS.forEach(({ key, label }) => {
+      const enabled = Boolean(state.contestPlatforms[key]);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(enabled));
+      btn.className = enabled
+        ? 'px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change'
+        : 'px-2.5 py-1 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change';
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        state.contestPlatforms[key] = !enabled;
+        localStorage.setItem('cadence_contest_platforms', JSON.stringify(state.contestPlatforms));
+        renderContestPlatformToggles();
+        renderContests();
+      });
+      els.contestPlatformToggles.appendChild(btn);
+    });
+  }
+
+  async function loadContests() {
+    state.contestsLoading = true;
+    state.contestsError = null;
+    renderContests();
+
+    const nextBySite = {};
+    const now = Date.now();
+
+    try {
+      const res = await fetch('https://competeapi.vercel.app/contests/upcoming');
+      if (!res.ok) throw new Error(`Status ${res.status}`);
+      const list = await res.json();
+      if (Array.isArray(list)) {
+        list
+          .filter((c) => c && c.site && typeof c.startTime === 'number' && c.startTime > now)
+          .sort((a, b) => a.startTime - b.startTime)
+          .forEach((c) => {
+            const site = String(c.site).toLowerCase();
+            if (!nextBySite[site]) {
+              nextBySite[site] = {
+                site,
+                title: c.title,
+                startTime: c.startTime,
+                url: c.url
+              };
+            }
+          });
+      }
+    } catch (err) {
+      // Fallback to Codeforces official public API if aggregator is unreachable
+      try {
+        const cfRes = await fetch('https://codeforces.com/api/contest.list?gym=false');
+        if (cfRes.ok) {
+          const cfJson = await cfRes.json();
+          if (cfJson.status === 'OK' && Array.isArray(cfJson.result)) {
+            const upcoming = cfJson.result
+              .filter((c) => c.phase === 'BEFORE' && c.startTimeSeconds * 1000 > now)
+              .sort((a, b) => a.startTimeSeconds - b.startTimeSeconds);
+            if (upcoming.length > 0) {
+              const first = upcoming[0];
+              nextBySite.codeforces = {
+                site: 'codeforces',
+                title: first.name,
+                startTime: first.startTimeSeconds * 1000,
+                url: `https://codeforces.com/contest/${first.id}`
+              };
+            }
+          }
+        }
+      } catch (_) {}
+      if (Object.keys(nextBySite).length === 0) {
+        state.contestsError = 'Could not load upcoming contests right now.';
+      }
+    } finally {
+      state.contestsBySite = nextBySite;
+      state.contestsLoading = false;
+      renderContests();
+    }
+  }
+
+  function renderContests() {
+    if (!state.contestsEnabled) return;
+    els.contestsGrid.innerHTML = '';
+
+    const enabledPlatforms = CONTEST_PLATFORMS.filter((p) => state.contestPlatforms[p.key]);
+    if (enabledPlatforms.length === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'md:col-span-3 p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface-variant';
+      msg.textContent = 'No platforms enabled. Toggle a platform above to track upcoming contests.';
+      els.contestsGrid.appendChild(msg);
+      return;
+    }
+
+    if (state.contestsLoading && Object.keys(state.contestsBySite).length === 0) {
+      const loading = document.createElement('div');
+      loading.className = 'md:col-span-3 p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-label-sm text-light-on-surface-variant';
+      loading.textContent = 'Fetching upcoming contests...';
+      els.contestsGrid.appendChild(loading);
+      return;
+    }
+
+    if (state.contestsError) {
+      const errEl = document.createElement('div');
+      errEl.className = 'md:col-span-3 p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface-variant';
+      errEl.textContent = state.contestsError;
+      els.contestsGrid.appendChild(errEl);
+      return;
+    }
+
+    const now = Date.now();
+    enabledPlatforms.forEach(({ key, label }) => {
+      const contest = state.contestsBySite[key];
+      const card = document.createElement('article');
+      card.className = 'p-4 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-3';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-2';
+
+      const badge = document.createElement('span');
+      badge.className = 'font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-2 py-0.5 rounded-sm';
+      badge.textContent = label;
+      header.appendChild(badge);
+
+      if (contest && contest.url) {
+        const link = document.createElement('a');
+        link.href = contest.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = `Open ${label} contest`;
+        link.className = 'text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change';
+        link.innerHTML = '<span class="material-symbols-outlined text-title-sm">open_in_new</span>';
+        header.appendChild(link);
+      }
+
+      card.appendChild(header);
+
+      if (!contest) {
+        const empty = document.createElement('p');
+        empty.className = 'font-body text-body-sm text-light-on-surface-variant';
+        empty.textContent = 'No upcoming contest scheduled.';
+        card.appendChild(empty);
+      } else {
+        const title = document.createElement('p');
+        title.className = 'font-title text-title-sm text-light-on-surface line-clamp-2';
+        title.textContent = contest.title;
+        card.appendChild(title);
+
+        const footer = document.createElement('div');
+        footer.className = 'pt-2 border-t border-light-outline-variant flex flex-col gap-0.5';
+
+        const countdown = document.createElement('span');
+        countdown.setAttribute('data-contest-countdown', String(contest.startTime));
+        countdown.className = 'font-mono text-mono-md text-light-tertiary tabular-nums';
+        countdown.textContent = formatCountdown(contest.startTime - now);
+
+        const startText = document.createElement('span');
+        startText.className = 'font-mono text-label-sm text-light-on-surface-variant tabular-nums';
+        startText.textContent = formatContestStart(contest.startTime);
+
+        footer.appendChild(countdown);
+        footer.appendChild(startText);
+        card.appendChild(footer);
+      }
+
+      els.contestsGrid.appendChild(card);
+    });
+  }
+
+  function tickContestCountdowns() {
+    if (!state.contestsEnabled || state.view !== 'workspace') return;
+    const now = Date.now();
+    document.querySelectorAll('[data-contest-countdown]').forEach((el) => {
+      const startTime = Number(el.getAttribute('data-contest-countdown'));
+      if (startTime) {
+        el.textContent = formatCountdown(startTime - now);
+      }
+    });
+  }
+
+  els.sidebarContestsToggle.addEventListener('change', (e) => {
+    state.contestsEnabled = e.target.checked;
+    localStorage.setItem('cadence_contests_enabled', String(state.contestsEnabled));
+    syncContestsVisibility();
+  });
+
+  els.refreshContestsBtn.addEventListener('click', () => {
+    loadContests();
+  });
+
   // --- Init ---
   initHeatmapYearSelect();
+  renderContestPlatformToggles();
+  syncContestsVisibility();
+  setInterval(tickContestCountdowns, 1000);
   loadGoalsForWeek();
 })();
