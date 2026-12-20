@@ -86,7 +86,12 @@
     })(),
     contestsBySite: {},
     contestsLoading: false,
-    contestsError: null
+    contestsError: null,
+    keepAliveEnabled: localStorage.getItem('cadence_keep_alive_enabled') !== 'false',
+    keepAliveIntervalMs: 10 * 60 * 1000,
+    nextPingAt: null,
+    pingTimerId: null,
+    pingHistory: []
   };
 
   // --- DOM Elements ---
@@ -138,7 +143,17 @@
     contestsSection: document.getElementById('contests-section'),
     contestPlatformToggles: document.getElementById('contest-platform-toggles'),
     refreshContestsBtn: document.getElementById('refresh-contests-btn'),
-    contestsGrid: document.getElementById('contests-grid')
+    contestsGrid: document.getElementById('contests-grid'),
+    healthView: document.getElementById('health-view'),
+    healthStatusValue: document.getElementById('health-status-value'),
+    healthStatusBadge: document.getElementById('health-status-badge'),
+    healthServiceDetail: document.getElementById('health-service-detail'),
+    healthLastPing: document.getElementById('health-last-ping'),
+    healthLatency: document.getElementById('health-latency'),
+    healthNextPing: document.getElementById('health-next-ping'),
+    healthAutoPingToggle: document.getElementById('health-auto-ping-toggle'),
+    healthPingNowBtn: document.getElementById('health-ping-now-btn'),
+    healthPingLog: document.getElementById('health-ping-log')
   };
 
   // --- API Client ---
@@ -586,13 +601,20 @@
   function switchView(view) {
     state.view = view;
     const isWorkspace = view === 'workspace';
+    const isDashboard = view === 'dashboard';
+    const isHealth = view === 'health';
 
     els.workspaceView.hidden = !isWorkspace;
-    els.dashboardView.hidden = isWorkspace;
+    els.dashboardView.hidden = !isDashboard;
+    els.healthView.hidden = !isHealth;
     els.weekSwitcher.hidden = !isWorkspace;
-    els.monthSwitcher.hidden = isWorkspace;
+    els.monthSwitcher.hidden = !isDashboard;
     els.openNewGoalBtn.hidden = !isWorkspace;
-    els.topBreadcrumb.textContent = isWorkspace ? 'Weekly Workspace' : 'Progress & Heatmap';
+    els.topBreadcrumb.textContent = isWorkspace
+      ? 'Weekly Workspace'
+      : isDashboard
+        ? 'Progress & Heatmap'
+        : 'Health';
 
     document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
       const active = btn.dataset.viewTab === view;
@@ -603,8 +625,10 @@
 
     if (isWorkspace) {
       loadGoalsForWeek();
-    } else {
+    } else if (isDashboard) {
       loadDashboard();
+    } else {
+      renderHealthView();
     }
   }
 
@@ -944,10 +968,181 @@
     loadContests();
   });
 
+  // --- Server Health & Frontend Keep-Alive ---
+  function formatMmSs(ms) {
+    if (ms <= 0) return '00:00';
+    const totalSec = Math.ceil(ms / 1000);
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
+
+  function scheduleNextPing() {
+    if (state.pingTimerId) {
+      clearTimeout(state.pingTimerId);
+      state.pingTimerId = null;
+    }
+    if (!state.keepAliveEnabled) {
+      state.nextPingAt = null;
+      updateNextPingCountdown();
+      return;
+    }
+    state.nextPingAt = Date.now() + state.keepAliveIntervalMs;
+    state.pingTimerId = setTimeout(() => {
+      pingServerHealth();
+    }, state.keepAliveIntervalMs);
+    updateNextPingCountdown();
+  }
+
+  function updateNextPingCountdown() {
+    if (!state.keepAliveEnabled || !state.nextPingAt) {
+      els.healthNextPing.textContent = 'Paused';
+      return;
+    }
+    els.healthNextPing.textContent = formatMmSs(state.nextPingAt - Date.now());
+  }
+
+  async function pingServerHealth() {
+    const started = performance.now();
+    const checkedAt = new Date();
+    let entry;
+
+    try {
+      const res = await fetch(`${API_BASE}/health`, { cache: 'no-store' });
+      const latencyMs = Math.round(performance.now() - started);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      entry = {
+        ok: true,
+        status: data.status || 'ok',
+        service: data.service || 'cadence',
+        httpStatus: res.status,
+        latencyMs,
+        time: checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+      setConnectionStatus(true);
+    } catch (err) {
+      const latencyMs = Math.round(performance.now() - started);
+      entry = {
+        ok: false,
+        status: 'offline',
+        service: 'cadence',
+        httpStatus: null,
+        latencyMs,
+        error: err.message,
+        time: checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+      setConnectionStatus(false, `Health check failed: ${err.message}`);
+    }
+
+    state.pingHistory.unshift(entry);
+    if (state.pingHistory.length > 10) {
+      state.pingHistory.length = 10;
+    }
+    renderHealthView();
+    scheduleNextPing();
+  }
+
+  function renderHealthView() {
+    els.healthAutoPingToggle.checked = state.keepAliveEnabled;
+    const latest = state.pingHistory[0];
+
+    if (!latest) {
+      els.healthStatusValue.textContent = 'Checking…';
+      els.healthStatusBadge.className = 'font-mono text-label-sm px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant';
+      els.healthStatusBadge.textContent = 'GET /api/health';
+      els.healthServiceDetail.textContent = 'Waiting for response from backend.';
+      els.healthLastPing.textContent = '—';
+      els.healthLatency.textContent = 'Latency: —';
+    } else if (latest.ok) {
+      els.healthStatusValue.textContent = 'Online';
+      els.healthStatusBadge.className = 'font-mono text-label-sm px-2 py-0.5 rounded-full bg-success-container text-on-success-container tabular-nums';
+      els.healthStatusBadge.textContent = `${latest.httpStatus} OK`;
+      els.healthServiceDetail.textContent = `Service “${latest.service}” responded cleanly.`;
+      els.healthLastPing.textContent = latest.time;
+      els.healthLatency.textContent = `Latency: ${latest.latencyMs} ms`;
+    } else {
+      els.healthStatusValue.textContent = 'Offline';
+      els.healthStatusBadge.className = 'font-mono text-label-sm px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container';
+      els.healthStatusBadge.textContent = 'Unreachable';
+      els.healthServiceDetail.textContent = latest.error || 'Could not reach backend.';
+      els.healthLastPing.textContent = latest.time;
+      els.healthLatency.textContent = `Latency: ${latest.latencyMs} ms`;
+    }
+
+    els.healthPingLog.innerHTML = '';
+    if (state.pingHistory.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'py-3 font-body text-body-sm text-light-on-surface-variant';
+      empty.textContent = 'No pings recorded yet in this tab session.';
+      els.healthPingLog.appendChild(empty);
+    } else {
+      state.pingHistory.forEach((p) => {
+        const row = document.createElement('div');
+        row.className = 'py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5';
+
+        const dot = document.createElement('span');
+        dot.className = p.ok
+          ? 'inline-block w-2 h-2 rounded-full bg-success shrink-0'
+          : 'inline-block w-2 h-2 rounded-full bg-light-error shrink-0';
+
+        const time = document.createElement('span');
+        time.className = 'font-mono text-label-sm text-light-on-surface tabular-nums';
+        time.textContent = p.time;
+
+        left.appendChild(dot);
+        left.appendChild(time);
+
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-3 font-mono text-label-sm tabular-nums';
+
+        const status = document.createElement('span');
+        status.className = p.ok ? 'text-on-success-container' : 'text-light-error';
+        status.textContent = p.ok ? `${p.httpStatus} OK` : 'Failed';
+
+        const latency = document.createElement('span');
+        latency.className = 'text-light-on-surface-variant';
+        latency.textContent = `${p.latencyMs} ms`;
+
+        right.appendChild(status);
+        right.appendChild(latency);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        els.healthPingLog.appendChild(row);
+      });
+    }
+
+    updateNextPingCountdown();
+  }
+
+  els.healthAutoPingToggle.addEventListener('change', (e) => {
+    state.keepAliveEnabled = e.target.checked;
+    localStorage.setItem('cadence_keep_alive_enabled', String(state.keepAliveEnabled));
+    scheduleNextPing();
+  });
+
+  els.healthPingNowBtn.addEventListener('click', () => {
+    pingServerHealth();
+  });
+
   // --- Init ---
   initHeatmapYearSelect();
   renderContestPlatformToggles();
   syncContestsVisibility();
-  setInterval(tickContestCountdowns, 1000);
+  setInterval(() => {
+    tickContestCountdowns();
+    if (state.view === 'health') {
+      updateNextPingCountdown();
+    }
+  }, 1000);
+  if (state.keepAliveEnabled) {
+    pingServerHealth();
+  } else {
+    renderHealthView();
+  }
   loadGoalsForWeek();
 })();

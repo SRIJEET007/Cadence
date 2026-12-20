@@ -136,6 +136,10 @@
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
             <span>Progress &amp; Heatmap</span>
           </button>
+          <button type="button" data-view-tab="health" class="nav-tab-btn flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg border border-transparent text-left transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitor_heart</span>
+            <span>Health</span>
+          </button>
         </nav>
 
         <!-- Recent Weeks Quick Jump -->
@@ -388,6 +392,69 @@
           </div>
 
           <div id="weekly-breakdown-list" class="flex flex-col divide-y divide-light-outline-variant"></div>
+        </section>
+      </main>
+
+      <!-- VIEW 3: Server Health & Keep-Alive -->
+      <main id="health-view" hidden class="flex-1 w-full max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-10 flex flex-col gap-8">
+        <section class="flex flex-col gap-1">
+          <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">KEEP-ALIVE MONITOR</span>
+          <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Server Health</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Pings the Render backend every 10 minutes while this tab remains open.
+          </p>
+        </section>
+
+        <!-- Glanceable Health Metrics -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <article class="h-full p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-3">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Server status</span>
+            <div class="flex items-center justify-between gap-2">
+              <span id="health-status-value" class="font-headline text-headline-lg text-light-on-surface">Checking…</span>
+              <span id="health-status-badge" class="font-mono text-label-sm px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant">GET /api/health</span>
+            </div>
+            <p id="health-service-detail" class="font-body text-body-sm text-light-on-surface-variant">Waiting for response from backend.</p>
+          </article>
+
+          <article class="h-full p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-3">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Last ping</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="health-last-ping" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</span>
+            </div>
+            <p id="health-latency" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Latency: —</p>
+          </article>
+
+          <article class="h-full p-5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between gap-3">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Next ping in</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="health-next-ping" class="font-headline text-headline-lg text-light-tertiary tabular-nums">10:00</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Runs automatically every 10 minutes.</p>
+          </article>
+        </section>
+
+        <!-- Controls -->
+        <section class="p-6 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input id="health-auto-ping-toggle" type="checkbox" checked class="mt-1 w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary bg-light-surface-container-lowest cursor-pointer">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface">Keep backend awake while tab is open</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Sends a lightweight <code class="font-mono text-label-sm">GET /api/health</code> request every 10 minutes.</span>
+            </div>
+          </label>
+          <button id="health-ping-now-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+            <span class="font-label text-label-lg">Ping now</span>
+          </button>
+        </section>
+
+        <!-- Recent Pings Log -->
+        <section class="p-6 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-4">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Recent pings</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">History for this browser tab session</p>
+          </div>
+          <div id="health-ping-log" class="flex flex-col divide-y divide-light-outline-variant"></div>
         </section>
       </main>
     </div>
